@@ -8,3 +8,4 @@ runs/
 .github/
 __pycache__/
 outputs/
+logs/drone_detection_tui.log
