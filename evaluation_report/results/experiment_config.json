@@ -1,0 +1,21 @@
+{
+  "PROJECT_NAME": "UAV_Detection_FasterRCNN",
+  "RANDOM_SEED": 42,
+  "MODEL_NAME": "FasterRCNN_ResNet50_FPN",
+  "CLASS_NAMES": [
+    "Background",
+    "DRONE"
+  ],
+  "NUM_CLASSES": 2,
+  "MIN_IMAGE_SIZE": 640,
+  "MAX_IMAGE_SIZE": 800,
+  "CONFIDENCE_THRESHOLD": 0.3,
+  "NMS_THRESHOLD": 0.5,
+  "BATCH_SIZE": 4,
+  "NUM_EPOCHS": 30,
+  "LEARNING_RATE": 0.005,
+  "MOMENTUM": 0.9,
+  "WEIGHT_DECAY": 0.0005,
+  "NUM_WORKERS": 2,
+  "USE_AMP": true
+}

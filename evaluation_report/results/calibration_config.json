@@ -1,0 +1,13 @@
+{
+    "model_name": "FasterRCNN_ResNet50_FPN",
+    "checkpoint_epoch": 3,
+    "checkpoint_path": "/kaggle/working/checkpoints/best_model.pth",
+    "confidence_threshold": 0.9,
+    "iou_threshold": 0.5,
+    "selection_metric": "validation_f1",
+    "validation_f1": 0.8657587548638132,
+    "validation_precision": 0.8846918489065606,
+    "validation_recall": 0.8476190476190476,
+    "validation_images": 520,
+    "validation_ground_truth_objects": 525
+}

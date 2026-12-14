@@ -1,0 +1,104 @@
+{
+  "recorded_at_utc": "2026-12-14T15:11:16.131496+00:00",
+  "project_name": "UAV_Detection_FasterRCNN",
+  "dataset": {
+    "matched_training_images": 5200,
+    "training_images": 4160,
+    "validation_images": 520,
+    "internal_test_images": 520,
+    "training_objects": 5243,
+    "empty_training_images": 3,
+    "training_boundary_boxes": 16,
+    "external_test_images": 2200,
+    "external_test_objects": 2245
+  },
+  "training": {
+    "configured_epochs": 30,
+    "completed_epochs": 30,
+    "best_validation_epoch": 3,
+    "best_validation_loss": 0.09604908290247505,
+    "final_training_loss": 0.026927193353049005,
+    "final_validation_loss": 0.1856648925555279,
+    "training_minutes": 171.71213530699413
+  },
+  "model_configuration": {
+    "PROJECT_NAME": "UAV_Detection_FasterRCNN",
+    "RANDOM_SEED": 42,
+    "MODEL_NAME": "FasterRCNN_ResNet50_FPN",
+    "CLASS_NAMES": [
+      "Background",
+      "DRONE"
+    ],
+    "NUM_CLASSES": 2,
+    "MIN_IMAGE_SIZE": 640,
+    "MAX_IMAGE_SIZE": 800,
+    "CONFIDENCE_THRESHOLD": 0.3,
+    "NMS_THRESHOLD": 0.5,
+    "BATCH_SIZE": 4,
+    "NUM_EPOCHS": 30,
+    "LEARNING_RATE": 0.005,
+    "MOMENTUM": 0.9,
+    "WEIGHT_DECAY": 0.0005,
+    "NUM_WORKERS": 2,
+    "USE_AMP": true
+  },
+  "internal_test_metrics": {
+    "precision": 0.93,
+    "recall": 0.8806818181818182,
+    "f1": 0.9046692607003891,
+    "ap50": 0.8959685217794334,
+    "true_positives": 465,
+    "false_positives": 35,
+    "false_negatives": 63,
+    "ground_truth_objects": 528,
+    "score_threshold": 0.3,
+    "iou_threshold": 0.5
+  },
+  "external_test_at_0_30": {
+    "precision": 0.48433569631831697,
+    "recall": 0.9434298440979956,
+    "f1": 0.6400725294650953,
+    "ap50": 0.9214898328612833,
+    "true_positives": 2118,
+    "false_positives": 2255,
+    "false_negatives": 127,
+    "ground_truth_objects": 2245,
+    "score_threshold": 0.3,
+    "iou_threshold": 0.5
+  },
+  "validation_calibration": {
+    "model_name": "FasterRCNN_ResNet50_FPN",
+    "checkpoint_epoch": 3,
+    "checkpoint_path": "/kaggle/working/checkpoints/best_model.pth",
+    "confidence_threshold": 0.9,
+    "iou_threshold": 0.5,
+    "selection_metric": "validation_f1",
+    "validation_f1": 0.8657587548638132,
+    "validation_precision": 0.8846918489065606,
+    "validation_recall": 0.8476190476190476,
+    "validation_images": 520,
+    "validation_ground_truth_objects": 525
+  },
+  "external_test_at_calibrated_threshold": {
+    "precision": 0.858116744780571,
+    "recall": 0.8971046770601336,
+    "f1": 0.8771777003484321,
+    "ap50": 0.9214898328612833,
+    "true_positives": 2014,
+    "false_positives": 333,
+    "false_negatives": 231,
+    "ground_truth_objects": 2245,
+    "score_threshold": 0.9,
+    "iou_threshold": 0.5
+  },
+  "evaluation_caveats": [
+    "Internal split is image-level, not sequence-level.",
+    "All external test images contain at least one annotated drone; drone-free false-alarm performance is not measured.",
+    "External test was evaluated at 0.30 before the validation-calibrated threshold evaluation; later external results are exploratory.",
+    "AP@0.50 is a custom single-class 101-point interpolated metric, not COCO mAP."
+  ],
+  "split_manifest": "/kaggle/working/results/split_manifest.json",
+  "split_manifest_sha256": "c2c360cb75d75c28dc461f448bad5349b6aa544c829a8e151b571f01ceda790f",
+  "best_checkpoint": "/kaggle/working/checkpoints/best_model.pth",
+  "best_checkpoint_sha256": "3588866b2b01e825cf3b47f8384afc76d61af05ddd83e5ce53318f8ab9e91006"
+}

@@ -1,0 +1,116 @@
+{
+  "project": "Single-class UAV Drone Detection using Faster R-CNN",
+  "created_at_utc": "2026-12-14T15:24:58.943747+00:00",
+  "files": [
+    {
+      "path": "checkpoints/best_model.pth",
+      "size_bytes": 165716588,
+      "sha256": "3588866b2b01e825cf3b47f8384afc76d61af05ddd83e5ce53318f8ab9e91006"
+    },
+    {
+      "path": "checkpoints/last_model.pth",
+      "size_bytes": 165716588,
+      "sha256": "2fa45f766cd8d86847602e0b9d3c35d2eaaececc72a5471ba11ced57a764779c"
+    },
+    {
+      "path": "results/UAV_Drone_Detection_Research_Dossier.pdf",
+      "size_bytes": 1552845,
+      "sha256": "a97e99330ecd615dbff5425098ba121ff4b4b9585bffd680022e6d8ad0f9377a"
+    },
+    {
+      "path": "results/calibration_config.json",
+      "size_bytes": 451,
+      "sha256": "4e52eef972e7fde91da798d0bcfe1a53356fbee8e6eabf398acfa67547b5e253"
+    },
+    {
+      "path": "results/confidence_threshold_calibration.csv",
+      "size_bytes": 735,
+      "sha256": "edf1eab67afd957123ccc7a79ac4fba938a738ffe40779ac00b242fb156fd6b7"
+    },
+    {
+      "path": "results/experiment_config.json",
+      "size_bytes": 440,
+      "sha256": "6e0bf03dafab3cfd7451cf329fd67b9c14dee0bde05b3a7e75549bf5f93f9e25"
+    },
+    {
+      "path": "results/experiment_run_record.json",
+      "size_bytes": 3480,
+      "sha256": "2c9b093d5a65c019cc62ff6beab9d7a3d4666f8d21c62afad979d1738c22bef2"
+    },
+    {
+      "path": "results/figures/annotation_review.pdf",
+      "size_bytes": 1609893,
+      "sha256": "3d287ffb63d9f1b99b2b6d2138059a6294759c3193cfd26c8a30410d367fc75b"
+    },
+    {
+      "path": "results/figures/coordinate_convention_review.pdf",
+      "size_bytes": 644486,
+      "sha256": "6f06d2f56145fd2edf2fa05f888bdb9beecb4365638154ea628148e377aca630"
+    },
+    {
+      "path": "results/figures/loss_curves.png",
+      "size_bytes": 65425,
+      "sha256": "78ac50a00733ca6549c5373d31e0835dbdd2062e38460c44d628485480de3266"
+    },
+    {
+      "path": "results/figures/test_predictions.png",
+      "size_bytes": 2521996,
+      "sha256": "dba7b6b34b7fb7ad712f9d16336c3bbc4edc22ff5ee796c2f81fd63e0caf430b"
+    },
+    {
+      "path": "results/performance_evaluation_report.pdf",
+      "size_bytes": 38752,
+      "sha256": "2cc695b792389f522d0e6d875ea72f0035265332fdd24bbabe3ac70cd24d15f4"
+    },
+    {
+      "path": "results/predictions/02523_prediction.jpg",
+      "size_bytes": 244940,
+      "sha256": "e983cc78d30a62a9644b95ee68dd2d85f90254faa145668bcf1489881d0c5bcc"
+    },
+    {
+      "path": "results/predictions/03108_prediction.jpg",
+      "size_bytes": 169871,
+      "sha256": "92e241a13d11c07df55a539104a5d33dc70d5b9f1323a74e4e25cdf359cfc03c"
+    },
+    {
+      "path": "results/predictions/03202_prediction.jpg",
+      "size_bytes": 229490,
+      "sha256": "0a90ee1b39f8082a27f72699de11aef6c9fd14413c627b134891cab6dc37d1f8"
+    },
+    {
+      "path": "results/predictions/03626_prediction.jpg",
+      "size_bytes": 179061,
+      "sha256": "fe0ec003ca1f6c70ce3df17e00aff7bc611de7b8f45612e8432a8c051042bd1d"
+    },
+    {
+      "path": "results/predictions/04006_prediction.jpg",
+      "size_bytes": 313144,
+      "sha256": "d3d1440a142e6ca1ca230d425e1a7da2a7734bce57b6a0081a64e1106965f5ea"
+    },
+    {
+      "path": "results/predictions/04148_prediction.jpg",
+      "size_bytes": 123806,
+      "sha256": "d794a151879738f9ebd673dfb026fcf1615d6413973d8cccbfb5cc6cf0b40f7d"
+    },
+    {
+      "path": "results/split_manifest.json",
+      "size_bytes": 88466,
+      "sha256": "c2c360cb75d75c28dc461f448bad5349b6aa544c829a8e151b571f01ceda790f"
+    },
+    {
+      "path": "results/test_metrics.json",
+      "size_bytes": 269,
+      "sha256": "789060abec939b0a93dc57b31137955841b103ed82127753597fa6793ec4a14e"
+    },
+    {
+      "path": "results/training.log",
+      "size_bytes": 3699,
+      "sha256": "66e22aad756d0b31d861172531132629a992ecb9500b85b8a1606272f6e88a10"
+    },
+    {
+      "path": "results/training_history.csv",
+      "size_bytes": 7213,
+      "sha256": "254b32cdda6b1a0baedca4797cecbab76bb02d6dc27ff8f4ce880def6eb8df84"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+2026-12-06 19:12:02,677 | INFO | Project initialisation completed.
+2026-12-06 19:12:02,678 | INFO | Compute device: cuda
+2026-12-06 19:12:02,679 | INFO | Configuration saved to: /kaggle/working/results/experiment_config.json
+2026-12-06 19:12:02,689 | INFO | Found 1 dataset root director(y/ies).
+2026-12-06 19:12:05,505 | INFO | Dataset root: /kaggle/input/datasets
+2026-12-06 19:12:05,506 | INFO | Image files found: 5200
+2026-12-06 19:12:05,507 | INFO | XML annotation files found: 5200
+2026-12-06 19:12:05,564 | INFO | Candidate directory: /kaggle/input/datasets/sadimrahmanbadhan/dut-anti-uav-train/train/img
+2026-12-06 19:12:05,565 | INFO | Candidate directory: /kaggle/input/datasets/sadimrahmanbadhan/dut-anti-uav-train/train/xml
+2026-12-06 19:12:05,566 | INFO | Dataset structure inspection completed.
+2026-12-06 19:12:06,639 | INFO | Training image directory: /kaggle/input/datasets/sadimrahmanbadhan/dut-anti-uav-train/train/img
+2026-12-06 19:12:06,640 | INFO | Training annotation directory: /kaggle/input/datasets/sadimrahmanbadhan/dut-anti-uav-train/train/xml
+2026-12-06 19:12:06,640 | INFO | Verified image/XML counts: 5200
+2026-12-06 19:12:06,677 | INFO | Images without annotations: 0
+2026-12-06 19:12:06,678 | INFO | Annotations without images: 0
+2026-12-06 19:12:06,720 | INFO | Sample annotation: 00001.xml
+2026-12-06 19:12:06,721 | INFO | XML filename field: 00001.jpg
+2026-12-06 19:12:06,722 | INFO | Annotated image dimensions: <size>
+		<width>550</width>
+		<height>412</height>
+		<depth>3</depth>
+	</size>
+	
+2026-12-06 19:12:06,723 | INFO | Objects in sample annotation: 1
+2026-12-06 19:12:06,725 | INFO | Object 1 | class: UAV | bounding box: <bndbox>
+			<xmin>228</xmin>
+			<ymin>155</ymin>
+			<xmax>353</xmax>
+			<ymax>245</ymax>
+		</bndbox>
+	
+2026-12-06 19:12:06,725 | INFO | All image and XML filenames match.
+2026-12-06 19:14:31,157 | INFO | Validated XML files: 5200
+2026-12-06 19:14:31,159 | INFO | Valid UAV objects: 5243
+2026-12-06 19:14:31,160 | INFO | Class distribution: {'UAV': 5243}
+2026-12-06 19:14:31,161 | INFO | Images with zero annotated objects: 3
+2026-12-06 19:14:31,162 | INFO | Annotation errors: 16
+2026-12-06 19:14:31,163 | WARNING | First annotation issues: ['00155.xml: object 1 has an invalid or out-of-bounds box', '00470.xml: object 1 has an invalid or out-of-bounds box', '00505.xml: object 1 has an invalid or out-of-bounds box', '00526.xml: object 1 has an invalid or out-of-bounds box', '00605.xml: object 1 has an invalid or out-of-bounds box', '00606.xml: object 1 has an invalid or out-of-bounds box', '00827.xml: object 1 has an invalid or out-of-bounds box', '00841.xml: object 1 has an invalid or out-of-bounds box', '02708.xml: object 1 has an invalid or out-of-bounds box', '03333.xml: object 1 has an invalid or out-of-bounds box']
+2026-12-06 19:14:31,165 | INFO | Mean box width: 79.44 px
+2026-12-06 19:14:31,166 | INFO | Mean box height: 43.22 px
+2026-12-06 19:14:31,168 | INFO | Mean box area: 12916.10 px^2
+2026-12-06 19:14:31,169 | INFO | Minimum box area: 40.00 px^2
+2026-12-06 19:14:31,170 | INFO | Maximum box area: 7216704.00 px^2
+2026-12-06 19:17:09,199 | INFO | Invalid bounding boxes found: 16
+2026-12-06 19:17:09,200 | INFO | Empty annotation files: ['00579.xml', '00639.xml', '00724.xml']
+2026-12-06 19:17:09,201 | INFO | Largest bounding boxes:
+2026-12-06 19:17:14,533 | INFO | Annotation review PDF saved: /kaggle/working/results/figures/annotation_review.pdf
+2026-12-06 19:17:14,534 | INFO | PDF file size: 1.54 MB
+2026-12-06 19:17:15,380 | INFO | Representative annotations inspected: 8
+2026-12-06 19:17:15,381 | INFO | Coordinate review PDF saved: /kaggle/working/results/figures/coordinate_convention_review.pdf
