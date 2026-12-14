@@ -124,7 +124,7 @@ class DroneDetectionApp(App[None]):
 
     async def on_mount(self) -> None:
         self.query_one("#details", Static).update(f"Model: loading...\nDevice: {self.device}\nDetections: --\nInference: --")  # Show selected device.
-        await self.load_model()  # Load model after the UI is mounted.
+        self.load_model()  # Start the model-loading worker without blocking the UI.
 
     @work(thread=True, exclusive=True)
     def load_model(self) -> None:
