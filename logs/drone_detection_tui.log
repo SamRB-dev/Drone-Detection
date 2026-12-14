@@ -40,3 +40,20 @@ Traceback (most recent call last):
     records = [{"confidence": float(score), "box": [float(value) for value in box]} for box, score in zip(scores, boxes)]  # Create display-friendly results.
                               ~~~~~^^^^^^^
 ValueError: only one element tensors can be converted to Python scalars
+2026-12-14 22:35:33,217 | INFO | drone_tui | ========================================================================
+2026-12-14 22:35:33,217 | INFO | drone_tui | Drone Detection TUI starting; Python=3.14.8; Torch=2.15.0+cu132; Torchvision=0.29.2+cu132
+2026-12-14 22:35:33,218 | INFO | drone_tui | Working directory: /home/samrb-dev/Drone-Detection
+2026-12-14 22:35:33,766 | INFO | drone_tui | Selected device: cuda
+2026-12-14 22:35:33,767 | INFO | drone_tui | Checkpoint candidates: ['/home/samrb-dev/Drone-Detection/model/best_model.pth', '/home/samrb-dev/Drone-Detection/checkpoints/best_model.pth']
+2026-12-14 22:35:33,869 | INFO | drone_tui | Loading checkpoint: /home/samrb-dev/Drone-Detection/model/best_model.pth
+2026-12-14 22:35:33,874 | INFO | drone_tui | Checkpoint size: 165716588 bytes
+2026-12-14 22:35:34,420 | INFO | drone_tui | Checkpoint deserialized successfully.
+2026-12-14 22:35:35,239 | INFO | drone_tui | Model state loaded successfully.
+2026-12-14 22:35:46,481 | INFO | drone_tui | Directory browse requested: /home/samrb-dev
+2026-12-14 22:35:46,507 | INFO | drone_tui | Directory browser changed to: /home/samrb-dev
+2026-12-14 22:35:49,577 | INFO | drone_tui | Image selected: /home/samrb-dev/mHwv4hkEBbmeUqFQD6iZTp5txNQ5UDBx3fpnRdsNbCpCV7PGk6jrbIP7nFE5wIDjTJhdTyYQk6DYDJ1fUqjBtkK9iV_KzUEeYos2_PD6FG0GCqwCb6oT-HHU2YX573xP-g7jdK9DORcmy8zYNws1SXAKAjT-y_i0KTMjRdCIRaI4XjRDPjvKW-ozPUpyBaRY.jpg
+2026-12-14 22:35:54,622 | INFO | drone_tui | Opening image for inference: /home/samrb-dev/mHwv4hkEBbmeUqFQD6iZTp5txNQ5UDBx3fpnRdsNbCpCV7PGk6jrbIP7nFE5wIDjTJhdTyYQk6DYDJ1fUqjBtkK9iV_KzUEeYos2_PD6FG0GCqwCb6oT-HHU2YX573xP-g7jdK9DORcmy8zYNws1SXAKAjT-y_i0KTMjRdCIRaI4XjRDPjvKW-ozPUpyBaRY.jpg
+2026-12-14 22:35:57,414 | INFO | drone_tui | Raw detector output shapes: labels=(100,) scores=(100,) boxes=(100, 4)
+2026-12-14 22:35:57,604 | INFO | drone_tui | Inference complete: 1 detections in 2753.01 ms at threshold 0.300
+2026-12-14 22:36:01,083 | INFO | drone_tui | Saving annotated output to: /home/samrb-dev/Drone-Detection/outputs/inference/mHwv4hkEBbmeUqFQD6iZTp5txNQ5UDBx3fpnRdsNbCpCV7PGk6jrbIP7nFE5wIDjTJhdTyYQk6DYDJ1fUqjBtkK9iV_KzUEeYos2_PD6FG0GCqwCb6oT-HHU2YX573xP-g7jdK9DORcmy8zYNws1SXAKAjT-y_i0KTMjRdCIRaI4XjRDPjvKW-ozPUpyBaRY_detected.png
+2026-12-14 22:36:01,211 | INFO | drone_tui | Annotated output saved successfully.
