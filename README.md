@@ -1,5 +1,3 @@
-# Drone-Detection
-
 <p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=28&pause=1000&color=00A6FB&center=true&vCenter=true&width=650&lines=Drone+Threat+Detection+with+CNN" alt="Drone Threat Detection with CNN" />
 </p>
