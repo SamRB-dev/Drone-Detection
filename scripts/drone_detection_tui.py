@@ -22,7 +22,7 @@ from torchvision.utils import draw_bounding_boxes  # Annotate detections.
 MODEL_NAME = "FasterRCNN_ResNet50_FPN"  # Match the trained architecture.
 NUM_CLASSES = 2  # Background and DRONE.
 DRONE_CLASS_ID = 1  # Foreground class index.
-CHECKPOINT_CANDIDATES = (Path("model/best_model.pth"), Path("model/best_model.pth"))  # Support both project layouts.
+CHECKPOINT_CANDIDATES = (Path("model/best_model.pth"), Path("checkpoints/best_model.pth"))  # Support both project layouts.
 OUTPUT_DIR = Path("outputs/inference")  # Save annotated output images here.
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}  # Supported image formats.
 DEFAULT_THRESHOLD = 0.30  # Fallback confidence threshold.
@@ -152,7 +152,7 @@ class DroneDetectionApp(App[None]):
         self.query_one("#preview", Static).update(content)  # Update preview on the UI thread.
 
     def _set_threshold(self, value: str) -> None:
-        self.query_one("#threshold", Input).set_value(value)  # Update threshold input on the UI thread.
+        self.query_one("#threshold", Input).value = value  # Set the reactive Input value on the UI thread.
 
     def _set_save_enabled(self, enabled: bool) -> None:
         self.query_one("#save", Button).disabled = not enabled  # Enable or disable saving on the UI thread.
