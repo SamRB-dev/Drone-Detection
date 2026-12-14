@@ -3,3 +3,7 @@ model/*.pth
 
 # Training outputs
 runs/
+
+.venv/
+.github/
+__pycache__/
