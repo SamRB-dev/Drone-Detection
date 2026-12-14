@@ -119,12 +119,42 @@ Using `uv run` automatically creates or synchronizes the project's virtual envir
 
 You do not need to activate `.venv` manually.
 
-## 8. Basic usage
+## 8. Use images from your Windows Downloads folder
+
+You do not need to manually copy images into the Linux filesystem. WSL mounts your Windows drives under `/mnt/`.
+
+For example, if your Windows account folder is `badho`, the Downloads folder is:
+
+```bash
+# This is what's happening: Open the Windows Downloads folder from WSL.
+ls "/mnt/c/Users/badho/Downloads"
+```
+
+In the TUI:
+
+1. Start the application from the repository root.
+2. In the **IMAGE BROWSER** path field, enter `/mnt/c/Users/badho/Downloads`.
+3. Select **Open**.
+4. Choose an image from the directory tree.
+
+Replace `badho` with your actual Windows user-folder name. If Windows is installed on another drive, use its mount point, such as `/mnt/d/Users/<WindowsUser>/Downloads`.
+
+Alternatively, copy an image into the project:
+
+```bash
+# This is what's happening: Copy one image from Windows Downloads into a project test folder.
+mkdir -p datasets/inference_samples
+cp "/mnt/c/Users/badho/Downloads/drone.jpg" datasets/inference_samples/
+```
+
+Then browse to `datasets/inference_samples` in the TUI. The app can browse any directory accessible to your WSL user; the image does not need to be inside the repository.
+
+## 9. Basic usage
 
 1. Wait for the model status to show **LOADED**.
 2. Enter an image directory in the browser path field and select **Open**.
 3. Select an image from the directory tree.
-4. Set the confidence threshold (between `0` and `1`).
+4. Set the confidence threshold (between `0.30` and `1.00`).
 5. Select **Run detection** or press `r`.
 6. Review the annotated preview, detection count, confidence scores, and inference time.
 7. Select **Save output** to write the annotated PNG to `outputs/inference/`.
@@ -132,7 +162,7 @@ You do not need to activate `.venv` manually.
 
 The interface accepts JPG, JPEG, PNG, BMP, TIFF, and WEBP images.
 
-## Troubleshooting
+## 10. Troubleshooting
 
 - **Checkpoint loading error:** Run `git lfs pull` and verify that `model/best_model.pth` is not an LFS pointer.
 - **CUDA unavailable:** The app will use CPU. Check your WSL2 NVIDIA driver setup and the installed PyTorch build if GPU inference is expected.
