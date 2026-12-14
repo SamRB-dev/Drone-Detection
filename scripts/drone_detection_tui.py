@@ -83,15 +83,17 @@ def infer_image(model: torch.nn.Module, image_path: Path, device: torch.device, 
     LOGGER.info("Raw detector output shapes: labels=%s scores=%s boxes=%s", tuple(output["labels"].shape), tuple(output["scores"].shape), tuple(output["boxes"].shape))  # Record detector tensor shapes.
     if not (raw_labels.numel() == raw_scores.numel() == raw_boxes.shape[0]):  # Validate aligned prediction arrays.
         raise RuntimeError(f"Detector returned misaligned outputs: labels={raw_labels.numel()}, scores={raw_scores.numel()}, boxes={raw_boxes.shape[0]}")  # Report malformed model output.
-    keep = (raw_labels == DRONE_CLASS_ID) & (raw_scores >= threshold)  # Filter DRONE predictions by confidence.
+    effective_threshold = max(0.30, threshold)  # Enforce the minimum display and evaluation confidence of 30%.
+    keep = (raw_labels == DRONE_CLASS_ID) & (raw_scores >= effective_threshold)  # Hide predictions below the effective threshold.
     boxes = raw_boxes[keep].detach().cpu()  # Extract selected boxes.
     scores = raw_scores[keep].detach().cpu()  # Extract selected confidence scores.
     box_values = boxes.tolist()  # Convert boxes to native Python lists.
     score_values = scores.tolist()  # Convert scores to native Python floats.
     records = [{"confidence": score, "box": box} for box, score in zip(box_values, score_values)]  # Create display-friendly results.
     if len(boxes):  # Draw annotations when detections exist.
-        labels = [f"DRONE {score:.1%}" for score in scores.tolist()]  # Format box labels.
-        rendered = draw_bounding_boxes(pil_to_tensor(image), boxes, labels=labels, colors="red", width=3)  # Draw boxes on the image.
+        labels = [f"DRONE {score:.1%}" for score in score_values]  # Format box labels.
+        box_colors = ["green" if score >= 0.80 else "yellow" if score >= 0.50 else "red" for score in score_values]  # Map confidence bands to display colors.
+        rendered = draw_bounding_boxes(pil_to_tensor(image), boxes, labels=labels, colors=box_colors, width=3)  # Draw confidence-colored boxes.
         annotated = torchvision.transforms.ToPILImage()(rendered)  # Convert annotated tensor back to PIL.
     else:  # Handle no detections.
         annotated = image.copy()  # Preserve original image as output.
@@ -248,8 +250,9 @@ class DroneDetectionApp(App[None]):
         try:  # Validate threshold and run detection.
             threshold_text = self.call_from_thread(lambda: self.query_one("#threshold", Input).value)  # Read threshold on UI thread.
             threshold = float(threshold_text)  # Convert input to numeric value.
-            if not 0.0 <= threshold <= 1.0:  # Validate confidence range.
-                raise ValueError("Confidence threshold must be between 0 and 1.")  # Explain invalid input.
+            if not 0.30 <= threshold <= 1.0:  # Validate threshold against the visualization policy.
+                raise ValueError("Confidence threshold must be between 0.30 and 1.00.")  # Explain valid range.
+            LOGGER.info("Using confidence threshold %.2f; color bands: green >= 0.80, yellow >= 0.50, red >= 0.30", threshold)  # Record visualization policy.
             annotated, detections, elapsed = infer_image(self.model, selected_image, self.device, threshold)  # Execute model inference.
             self.annotated_image = annotated  # Store result for export.
             summary = f"Model: LOADED ({MODEL_NAME})\nDevice: {self.device}\nImage: {selected_image.name}\nDetections: {len(detections)}\nInference: {elapsed:.1f} ms\nThreshold: {threshold:.2f}"  # Format detection summary.
