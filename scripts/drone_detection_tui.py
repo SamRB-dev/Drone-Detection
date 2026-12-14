@@ -7,6 +7,9 @@ import time  # Measure inference latency.
 from pathlib import Path  # Resolve directory and image paths.
 from typing import Any  # Type checkpoint metadata.
 
+from rich.console import Group  # Compose multiple rich renderables in one preview.
+from rich.text import Text  # Render preview captions as styled terminal text.
+
 import torch  # Load and execute the detector.
 import torchvision  # Recreate Faster R-CNN.
 from PIL import Image  # Load and save images.
@@ -28,6 +31,7 @@ OUTPUT_DIR = Path("outputs/inference")  # Save annotated output images here.
 LOG_DIR = Path("logs")  # Store persistent diagnostic logs.
 LOG_FILE = LOG_DIR / "drone_detection_tui.log"  # Keep the latest application log in the project.
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}  # Supported image formats.
+PREVIEW_MAX_SIZE = (100, 28)  # Bound terminal preview dimensions to avoid excessive rendering.
 DEFAULT_THRESHOLD = 0.30  # Fallback confidence threshold.
 LOGGER = logging.getLogger("drone_tui")  # Application logger.
 
@@ -170,6 +174,12 @@ class DroneDetectionApp(App[None]):
     def _set_preview(self, content: Any) -> None:
         self.query_one("#preview", Static).update(content)  # Update preview on the UI thread.
 
+    def _set_image_preview(self, image: Image.Image, caption: str) -> None:
+        display_image = image.copy()  # Keep the inference/source image unchanged.
+        display_image.thumbnail(PREVIEW_MAX_SIZE, Image.Resampling.LANCZOS)  # Scale preview to fit the terminal panel.
+        renderable = Group(Text(caption), Pixels.from_image(display_image))  # Compose caption and actual image renderable.
+        self._set_preview(renderable)  # Render the image through Rich instead of stringifying the Pixels object.
+
     def _set_threshold(self, value: str) -> None:
         self.query_one("#threshold", Input).value = value  # Set the reactive Input value on the UI thread.
 
@@ -213,7 +223,7 @@ class DroneDetectionApp(App[None]):
             self.image_path = selected_path  # Store selected image path.
             LOGGER.info("Image selected: %s", selected_path.resolve())  # Record selected image.
             self.annotated_image = None  # Clear previous result.
-            self.query_one("#preview", Static).update(f"Selected: {selected_path}\n{Pixels.from_image(preview_image)}")  # Render selected image.
+            self._set_image_preview(preview_image, f"Selected: {selected_path}")  # Render selected image as a Rich renderable.
             self.query_one("#save", Button).disabled = True  # Disable saving until detection completes.
             self.query_one("#details", Static).update(f"Model: {'LOADED' if self.model is not None else 'loading/error'}\nDevice: {self.device}\nSelected: {selected_path.name}\nReady for inference.")  # Show selection state.
         except (OSError, ValueError) as error:  # Catch invalid image data and file access errors.
@@ -261,7 +271,7 @@ class DroneDetectionApp(App[None]):
             else:  # Report empty detection set.
                 summary += "\nNo DRONE detections above threshold."  # Explain no detections.
             self.call_from_thread(self._set_details, summary)  # Update metrics on UI thread.
-            self.call_from_thread(self._set_preview, f"Annotated: {selected_image.name}\n{Pixels.from_image(annotated)}")  # Render annotated image on UI thread.
+            self.call_from_thread(self._set_image_preview, annotated, f"Annotated: {selected_image.name}")  # Render annotated image on UI thread.
             self.call_from_thread(self._set_save_enabled, True)  # Enable result export on UI thread.
         except (ValueError, RuntimeError, OSError) as error:  # Catch inference and input errors.
             self.call_from_thread(self._set_details, f"INFERENCE ERROR\n{error}")  # Display failure on UI thread.
@@ -286,7 +296,7 @@ class DroneDetectionApp(App[None]):
 def configure_logging() -> None:
     """Configure console and persistent file logging for troubleshooting."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)  # Create the log directory when absent.
-    handlers = [logging.StreamHandler(sys.stdout), logging.FileHandler(LOG_FILE, mode="a", encoding="utf-8")]  # Log to terminal and file.
+    handlers = [logging.FileHandler(LOG_FILE, mode="a", encoding="utf-8")]  # Keep diagnostic logs out of the visible TUI.
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s", handlers=handlers, force=True)  # Configure timestamped diagnostics.
     LOGGER.info("=" * 72)  # Separate application sessions in the log.
     LOGGER.info("Drone Detection TUI starting; Python=%s; Torch=%s; Torchvision=%s", sys.version.split()[0], torch.__version__, torchvision.__version__)  # Record runtime versions.
