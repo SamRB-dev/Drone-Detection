@@ -1,5 +1,5 @@
 # Trained model weights
-model/*.pth
+#model/*.pth
 
 # Training outputs
 runs/
