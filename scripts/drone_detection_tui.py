@@ -77,10 +77,18 @@ def infer_image(model: torch.nn.Module, image_path: Path, device: torch.device, 
     if device.type == "cuda":  # Synchronize after GPU inference.
         torch.cuda.synchronize(device)  # Ensure inference has completed.
     elapsed_ms = (time.perf_counter() - start_time) * 1000.0  # Calculate inference latency.
-    keep = (output["labels"] == DRONE_CLASS_ID) & (output["scores"] >= threshold)  # Filter DRONE predictions by confidence.
-    boxes = output["boxes"][keep].detach().cpu()  # Extract selected boxes.
-    scores = output["scores"][keep].detach().cpu()  # Extract selected confidence scores.
-    records = [{"confidence": float(score), "box": [float(value) for value in box]} for box, score in zip(scores, boxes)]  # Create display-friendly results.
+    raw_labels = output["labels"].reshape(-1)  # Normalize labels to one dimension.
+    raw_scores = output["scores"].reshape(-1)  # Normalize scores to one dimension.
+    raw_boxes = output["boxes"].reshape(-1, 4)  # Normalize boxes to N x 4.
+    LOGGER.info("Raw detector output shapes: labels=%s scores=%s boxes=%s", tuple(output["labels"].shape), tuple(output["scores"].shape), tuple(output["boxes"].shape))  # Record detector tensor shapes.
+    if not (raw_labels.numel() == raw_scores.numel() == raw_boxes.shape[0]):  # Validate aligned prediction arrays.
+        raise RuntimeError(f"Detector returned misaligned outputs: labels={raw_labels.numel()}, scores={raw_scores.numel()}, boxes={raw_boxes.shape[0]}")  # Report malformed model output.
+    keep = (raw_labels == DRONE_CLASS_ID) & (raw_scores >= threshold)  # Filter DRONE predictions by confidence.
+    boxes = raw_boxes[keep].detach().cpu()  # Extract selected boxes.
+    scores = raw_scores[keep].detach().cpu()  # Extract selected confidence scores.
+    box_values = boxes.tolist()  # Convert boxes to native Python lists.
+    score_values = scores.tolist()  # Convert scores to native Python floats.
+    records = [{"confidence": score, "box": box} for box, score in zip(box_values, score_values)]  # Create display-friendly results.
     if len(boxes):  # Draw annotations when detections exist.
         labels = [f"DRONE {score:.1%}" for score in scores.tolist()]  # Format box labels.
         rendered = draw_bounding_boxes(pil_to_tensor(image), boxes, labels=labels, colors="red", width=3)  # Draw boxes on the image.
