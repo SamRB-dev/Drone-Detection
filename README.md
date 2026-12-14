@@ -246,6 +246,10 @@ Drone-Detection/
         └── ...
 ```
 
+### Project Structure
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/samrb-dev/drone-detection?utm_source=readme&utm_medium=badge)
+
 ### Important Files
 
 | File | Purpose |
