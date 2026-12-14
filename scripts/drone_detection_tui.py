@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging  # Report model, filesystem, and inference errors.
+import sys  # Record uncaught application exceptions.
 import time  # Measure inference latency.
 from pathlib import Path  # Resolve directory and image paths.
 from typing import Any  # Type checkpoint metadata.
@@ -24,6 +25,8 @@ NUM_CLASSES = 2  # Background and DRONE.
 DRONE_CLASS_ID = 1  # Foreground class index.
 CHECKPOINT_CANDIDATES = (Path("model/best_model.pth"), Path("checkpoints/best_model.pth"))  # Support both project layouts.
 OUTPUT_DIR = Path("outputs/inference")  # Save annotated output images here.
+LOG_DIR = Path("logs")  # Store persistent diagnostic logs.
+LOG_FILE = LOG_DIR / "drone_detection_tui.log"  # Keep the latest application log in the project.
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}  # Supported image formats.
 DEFAULT_THRESHOLD = 0.30  # Fallback confidence threshold.
 LOGGER = logging.getLogger("drone_tui")  # Application logger.
@@ -34,7 +37,10 @@ def load_detector(checkpoint_path: Path, device: torch.device) -> tuple[torch.nn
     """Recreate Faster R-CNN and restore this project's checkpoint."""
     if not checkpoint_path.is_file():  # Ensure the checkpoint exists.
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path.resolve()}")  # Explain the missing file.
+    LOGGER.info("Loading checkpoint: %s", checkpoint_path.resolve())  # Record checkpoint loading start.
+    LOGGER.info("Checkpoint size: %d bytes", checkpoint_path.stat().st_size)  # Record checkpoint size for LFS diagnosis.
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)  # Load the trusted legacy checkpoint format.
+    LOGGER.info("Checkpoint deserialized successfully.")  # Record successful deserialization.
     if not isinstance(checkpoint, dict):  # Validate the checkpoint container.
         raise TypeError("Checkpoint must contain a dictionary.")  # Reject unexpected serialization content.
     required = {"model_name", "model_state_dict", "num_classes", "class_names"}  # Define required metadata.
@@ -49,6 +55,7 @@ def load_detector(checkpoint_path: Path, device: torch.device) -> tuple[torch.nn
     in_features = model.roi_heads.box_predictor.cls_score.in_features  # Read classifier feature size.
     model.roi_heads.box_predictor = FastRCNNPredictor(in_features, NUM_CLASSES)  # Restore the two-class predictor.
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)  # Load trained parameters.
+    LOGGER.info("Model state loaded successfully.")  # Record successful state restoration.
     model.to(device).eval()  # Move model to device and enable inference mode.
     return model, checkpoint  # Return model and metadata.
 
@@ -58,6 +65,7 @@ def infer_image(model: torch.nn.Module, image_path: Path, device: torch.device, 
     """Run detection on one image and return the annotated image, detections, and milliseconds."""
     if not image_path.is_file() or image_path.suffix.lower() not in IMAGE_EXTENSIONS:  # Validate the selected image.
         raise ValueError(f"Not a supported image file: {image_path}")  # Report invalid selection.
+    LOGGER.info("Opening image for inference: %s", image_path.resolve())  # Record selected image.
     with Image.open(image_path) as source:  # Open source image with a managed file handle.
         image = source.convert("RGB").copy()  # Normalize and detach image pixels.
     tensor = pil_to_tensor(image).float().div(255.0).to(device)  # Convert image to normalized tensor.
@@ -79,6 +87,7 @@ def infer_image(model: torch.nn.Module, image_path: Path, device: torch.device, 
         annotated = torchvision.transforms.ToPILImage()(rendered)  # Convert annotated tensor back to PIL.
     else:  # Handle no detections.
         annotated = image.copy()  # Preserve original image as output.
+    LOGGER.info("Inference complete: %d detections in %.2f ms at threshold %.3f", len(records), elapsed_ms, threshold)  # Record inference result.
     return annotated, records, elapsed_ms  # Return visual and numeric results.
 
 
@@ -164,6 +173,7 @@ class DroneDetectionApp(App[None]):
             if not selected_root.is_absolute():  # Resolve relative paths from project root.
                 selected_root = self.project_root / selected_root  # Make path absolute.
             selected_root = selected_root.resolve()  # Normalize the path.
+            LOGGER.info("Directory browse requested: %s", selected_root)  # Record requested directory.
             if not selected_root.is_dir():  # Reject missing paths and regular files.
                 self.query_one("#details", Static).update(f"Directory does not exist or is inaccessible:\n{selected_root}")  # Explain invalid folder.
                 return  # Keep the existing tree intact.
@@ -171,6 +181,7 @@ class DroneDetectionApp(App[None]):
             await old_tree.remove()  # Remove old tree before mounting a replacement.
             new_tree = DirectoryTree(str(selected_root), id="image-tree")  # Create a tree rooted at selected directory.
             await self.query_one("#browser-panel", Vertical).mount(new_tree)  # Mount the new tree.
+            LOGGER.info("Directory browser changed to: %s", selected_root)  # Record successful navigation.
             self.browse_root = selected_root  # Remember the new root.
             self.image_path = None  # Clear previous image selection.
             self.annotated_image = None  # Clear previous detection result.
@@ -190,6 +201,7 @@ class DroneDetectionApp(App[None]):
             with Image.open(selected_path) as source:  # Open image with a managed file handle.
                 preview_image = source.convert("RGB").copy()  # Copy RGB pixels before closing source.
             self.image_path = selected_path  # Store selected image path.
+            LOGGER.info("Image selected: %s", selected_path.resolve())  # Record selected image.
             self.annotated_image = None  # Clear previous result.
             self.query_one("#preview", Static).update(f"Selected: {selected_path}\n{Pixels.from_image(preview_image)}")  # Render selected image.
             self.query_one("#save", Button).disabled = True  # Disable saving until detection completes.
@@ -211,6 +223,9 @@ class DroneDetectionApp(App[None]):
         except (FileNotFoundError, TypeError, ValueError, RuntimeError, OSError, EOFError) as error:  # Catch checkpoint and model errors.
             self.call_from_thread(self._set_details, f"MODEL ERROR\n{error}\n\nExpected checkpoint at:\n{self.checkpoint_path}")  # Show actionable diagnostics.
             LOGGER.exception("Model loading failed")  # Preserve traceback in logs.
+        except Exception as error:  # Capture unexpected model initialization failures.
+            self.call_from_thread(self._set_details, f"UNEXPECTED MODEL ERROR\\n{type(error).__name__}: {error}\\nLog: {LOG_FILE}")  # Show log location and error.
+            LOGGER.exception("Unexpected model loading failure")  # Preserve full traceback.
 
     @work(thread=True, exclusive=True)
     def run_detection(self) -> None:
@@ -240,6 +255,9 @@ class DroneDetectionApp(App[None]):
         except (ValueError, RuntimeError, OSError) as error:  # Catch inference and input errors.
             self.call_from_thread(self._set_details, f"INFERENCE ERROR\n{error}")  # Display failure on UI thread.
             LOGGER.exception("Inference failed")  # Preserve traceback in logs.
+        except Exception as error:  # Capture unexpected inference and UI callback failures.
+            self.call_from_thread(self._set_details, f"UNEXPECTED INFERENCE ERROR\\n{type(error).__name__}: {error}\\nLog: {LOG_FILE}")  # Show log location and error.
+            LOGGER.exception("Unexpected inference failure")  # Preserve full traceback.
 
     def save_output(self) -> None:
         if self.annotated_image is None or self.image_path is None:  # Ensure a result exists.
@@ -247,15 +265,35 @@ class DroneDetectionApp(App[None]):
             return  # Stop without writing a file.
         output_path = self.project_root / OUTPUT_DIR / f"{self.image_path.stem}_detected.png"  # Build output path.
         output_path.parent.mkdir(parents=True, exist_ok=True)  # Create output directory if needed.
+        LOGGER.info("Saving annotated output to: %s", output_path.resolve())  # Record output destination.
         self.annotated_image.save(output_path)  # Save annotated PNG.
+        LOGGER.info("Annotated output saved successfully.")  # Record successful save.
         self.query_one("#details", Static).update(f"Saved annotated image:\n{output_path.resolve()}")  # Report saved file.
 
 
 # This is what's happening: Configure logging and launch the terminal application.
+def configure_logging() -> None:
+    """Configure console and persistent file logging for troubleshooting."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)  # Create the log directory when absent.
+    handlers = [logging.StreamHandler(sys.stdout), logging.FileHandler(LOG_FILE, mode="a", encoding="utf-8")]  # Log to terminal and file.
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s", handlers=handlers, force=True)  # Configure timestamped diagnostics.
+    LOGGER.info("=" * 72)  # Separate application sessions in the log.
+    LOGGER.info("Drone Detection TUI starting; Python=%s; Torch=%s; Torchvision=%s", sys.version.split()[0], torch.__version__, torchvision.__version__)  # Record runtime versions.
+    LOGGER.info("Working directory: %s", Path.cwd().resolve())  # Record project launch directory.
+    LOGGER.info("Selected device: %s", "cuda" if torch.cuda.is_available() else "cpu")  # Record compute device.
+    LOGGER.info("Checkpoint candidates: %s", [str(Path.cwd() / path) for path in CHECKPOINT_CANDIDATES])  # Record checkpoint search paths.
+
+
 def main() -> None:
     """Start the interactive drone-detection TUI."""
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")  # Configure concise terminal logging.
-    DroneDetectionApp().run()  # Launch the TUI.
+    configure_logging()  # Enable console and persistent diagnostics before app initialization.
+    try:  # Record fatal startup and runtime exceptions.
+        DroneDetectionApp().run()  # Launch the TUI.
+    except Exception:  # Preserve unexpected top-level failures.
+        LOGGER.exception("Fatal application error")  # Write the full traceback to the log.
+        raise  # Keep the original non-zero exit and traceback.
+    finally:  # Flush diagnostic output when the app exits.
+        logging.shutdown()  # Close log handlers cleanly.
 
 
 if __name__ == "__main__":  # Run only when executed directly.
