@@ -27,9 +27,15 @@ The project covers the complete object detection workflow:
 - Model training and checkpoint management.
 - Precision, recall, F1-score, and AP@0.50 evaluation.
 - Confidence-threshold calibration.
-- Image-based inference through a desktop GUI.
+- Local image inference through an interactive terminal application (TUI).
 
-The trained model can be used through a graphical application that allows a user to select an image and view drone detections directly.
+The trained model can also be used locally for image inference. The interactive inference script and its setup tutorial are available in [`scripts/`](scripts/README.md).
+
+## Local Inference
+
+A local inference application is available at [`scripts/drone_detection_tui.py`](scripts/drone_detection_tui.py). It provides directory browsing, image preview, Faster R-CNN inference, confidence-colored bounding boxes, detection metrics, and annotated PNG export.
+
+For environment setup and step-by-step usage, follow the [Local Inference Tutorial](scripts/README.md).
 
 ## Dataset
 

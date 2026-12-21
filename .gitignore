@@ -7,3 +7,6 @@ runs/
 .venv/
 .github/
 __pycache__/
+outputs/
+logs/**/*.log
+
